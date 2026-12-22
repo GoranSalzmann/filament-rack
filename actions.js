@@ -166,7 +166,9 @@ async function start(saved){
   const slow=setTimeout(()=>note("Your saved rack can't be reached yet. Still trying; anything shown may be out of date."),10000),has=!!window.claude?.use;
   if(has)claude.use('downloads').then(x=>dl=x,()=>{});
   try{db=has?await claude.use('db'):null}catch{}
-  if(!db){clearTimeout(slow);mem=true;note('Changes on this screen are not being saved. Open the page while signed in to Claude to keep them.');render();restoreDraft();return}
+  if(!window.claude){db=browserDb();local=!!db;
+    dl={async save({filename,data}){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}}}
+  if(!db){clearTimeout(slow);mem=true;note(window.claude?'Changes on this screen are not being saved. Open the page while signed in to Claude to keep them.':'Changes on this screen are not being saved, because this browser is blocking storage for this page.');render();restoreDraft();return}
   for(const c of['filaments','spools','config'])db.collection(c).onSnapshot(q=>{
     (demo?real:S)[c]=new Map(q.docs.map(d=>[d.id,NORM[c](d.data())]));
     if(!q.metadata.fromCache)got[c]=true;

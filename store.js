@@ -44,8 +44,24 @@ const isLow=s=>s.left<=s.net*.15;
 const dryDue=s=>{const f=fil(s),from=[s.opened,s.dried].filter(Boolean).sort().pop();return s.state==='open'&&f.dryDays&&from&&locOf(s)?.kind!=='dry'&&ago(from)>=f.dryDays};
 const nextCode=()=>1+Math.max(0,...[...S.spools.values()].map(s=>s.code));
 
-let db=null,dl=null,mem=false,demo=false;const got={};
+let db=null,dl=null,mem=false,demo=false,local=false;const got={};
 const ready=()=>mem||demo||(got.filaments&&got.spools&&got.config);
+// Outside Claude there is no artifact database, so the rack is kept in this browser.
+// Same calls as the artifact database, one localStorage entry per document, so two tabs never overwrite each other's whole rack.
+function browserDb(){
+  const P='filament-rack/',subs=[],dirty=new Set();let due=null;
+  try{localStorage.length}catch{return null}
+  const read=c=>{const at=P+c+'/',docs=[];
+    for(const k of Object.keys(localStorage).filter(k=>k.startsWith(at)).sort())try{const d=JSON.parse(localStorage.getItem(k));if(d&&typeof d==='object')docs.push({id:k.slice(at.length),data:()=>d})}catch{}
+    return{docs,metadata:{fromCache:false}}};
+  const tell=c=>subs.forEach(([x,f])=>{if(x===c)f(read(c))});
+  const put=fn=>async(k,v)=>{
+    try{fn(P+k,v)}catch(e){throw{code:/quota/i.test(e?.name)?'quota_exceeded':'blocked'}}
+    dirty.add(k.split('/')[0]);
+    await(due||=Promise.resolve().then(()=>{due=null;const l=[...dirty];dirty.clear();l.forEach(tell)}))};
+  const set=put((k,v)=>localStorage.setItem(k,JSON.stringify(v))),del=put(k=>localStorage.removeItem(k));
+  addEventListener('storage',e=>{if(e.key===null)['filaments','spools','config'].forEach(tell);else if(e.key.startsWith(P))tell(e.key.split('/')[1])});
+  return{doc:k=>({set:v=>set(k,v),delete:()=>del(k)}),collection:c=>({onSnapshot(f){subs.push([c,f]);f(read(c))}})}}
 const chain={};
 function write(c,id,doc){ // one write at a time per document
   const k=c+'/'+id,go=async()=>{
@@ -63,7 +79,7 @@ async function commit(msg,list){
   if(!ready()){toast('Still connecting to your saved data. Try again in a moment.');return false}
   const rec=list.map(([c,id,doc])=>{const before=S[c].get(id)||null,next=doc?{...doc,rev:rid()}:null;return{c,id,before,next}});
   try{await writeAll(rec.map(r=>[r.c,r.id,r.next]))}
-  catch(e){toast(e?.code==='invalid_argument'?"Not saved. You may only have view access to this rack.":e?.code==='quota_exceeded'?'Not saved. Storage is full; delete some used-up spools.':(list.length>1?'Some of this may not have been saved. ':'Not saved. ')+(e?.code==='resource_exhausted'?'Too many changes at once; wait a minute and try again.':'Check your connection and try again.'));return false}
+  catch(e){toast(e?.code==='invalid_argument'?"Not saved. You may only have view access to this rack.":e?.code==='quota_exceeded'?'Not saved. Storage is full; delete some used-up spools.':e?.code==='blocked'?'Not saved. This browser is blocking storage for this page.':(list.length>1?'Some of this may not have been saved. ':'Not saved. ')+(e?.code==='resource_exhausted'?'Too many changes at once; wait a minute and try again.':'Check your connection and try again.'));return false}
   undoStack.push({msg,rec});if(undoStack.length>30)undoStack.shift();
   toast(msg,true);return true}
 let undoing=false;
@@ -71,7 +87,7 @@ async function undo(){
   if(undoing)return;const u=undoStack.pop();if(!u){toast('Nothing to undo');return}
   if(u.rec.some(r=>(S[r.c].get(r.id)?.rev||'')!==(r.next?.rev||''))){toast('That item has changed since, so it was not undone.');return}
   undoing=true;
-  try{await writeAll(u.rec.map(r=>[r.c,r.id,r.before]));toast('Undone: '+u.msg)}catch{undoStack.push(u);toast('Could not undo. Check your connection and try again.')}
+  try{await writeAll(u.rec.map(r=>[r.c,r.id,r.before]));toast('Undone: '+u.msg)}catch{undoStack.push(u);toast(local?'Could not undo. The browser did not save the change.':'Could not undo. Check your connection and try again.')}
   undoing=false}
 let tt;function toast(m,canUndo){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span>`+(canUndo?'<button data-a="undo">Undo</button>':'');
   try{if(t.matches(':popover-open'))t.hidePopover();const d=$('#stage');(d.open?d:document.body).append(t);t.showPopover()}catch{}

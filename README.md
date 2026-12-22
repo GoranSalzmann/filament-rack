@@ -15,7 +15,7 @@ Pick a spool up and its colour fills the screen. Pull the end of the filament to
 - Reads the grams needed from a sliced `.gcode` or `.3mf` file and suggests a spool that has enough.
 - Arranges the rack by shelf, colour, material or amount. Drag spools to move them between shelves.
 - Keeps track of drying, sealed stock, empty reusable spools, and what to buy or what is on the way.
-- Has undo, and backup and restore as JSON.
+- Has undo, backup and restore as JSON, and export to a spreadsheet (CSV).
 
 Print temperatures and drying times are typical values for each material. Check them against the label on your spool.
 
@@ -29,9 +29,9 @@ python3 -m http.server 8000
 
 Then go to <http://localhost:8000> and press **Try a full sample rack**.
 
-**Changes are not saved when you run it this way.** The app was made as a Claude artifact and stores its data in the artifact's database, which only exists on claude.ai. Anywhere else, everything is gone when you reload. You can copy a backup in **Setup** and paste it back later.
+Your rack is saved in the browser you use, on that device. It does not sync to other browsers or devices, and it is tied to the address, so keep using the same port. Clearing the browser's site data deletes it, and some browsers do that by themselves for sites you have not visited in a while. Save a backup file in **Setup** now and then. You can restore it in another browser to move your rack.
 
-To keep your data, publish the files as a Claude artifact that has the `db` capability. Add `downloads` as well if you want to save backup files and spreadsheets.
+The app also runs as a Claude artifact with the `db` and `downloads` capabilities. There it uses the artifact's database instead of the browser.
 
 The page loads three.js from cdnjs and two fonts from Google Fonts, so it needs an internet connection. Without WebGL it shows flat drawings instead of 3D.
 
