@@ -54,3 +54,7 @@ The page loads three.js from cdnjs and two fonts from Google Fonts, so it needs 
 | `n` | Add spools |
 | `←` `→` | Previous or next spool while one is picked up |
 | `Ctrl`+`Z` or `Cmd`+`Z` | Undo |
+
+## License
+
+[MIT](LICENSE)
