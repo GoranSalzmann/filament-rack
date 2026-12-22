@@ -2,6 +2,8 @@
 
 A 3D printing filament library and inventory manager that looks and works like a real rack of spools.
 
+**[Open the app](https://goransalzmann.github.io/filament-rack/)**
+
 ![Spools on shelves, with search and colour filters above them](docs/rack.jpg)
 
 Pick a spool up and its colour fills the screen. Pull the end of the filament to log what a print used, or put the spool on the scale and type the reading.
@@ -21,15 +23,17 @@ Print temperatures and drying times are typical values for each material. Check 
 
 ## Run it
 
-There is nothing to install or build. Serve the folder and open it:
+Use it at <https://goransalzmann.github.io/filament-rack/>, with nothing to install.
+
+To run your own copy, serve the folder. There is no build step:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then go to <http://localhost:8000> and press **Try a full sample rack**.
+Then go to <http://localhost:8000>. To look around with spools already on the shelves, press **Try a full sample rack**.
 
-Your rack is saved in the browser you use, on that device. It does not sync to other browsers or devices, and it is tied to the address, so keep using the same port. Clearing the browser's site data deletes it, and some browsers do that by themselves for sites you have not visited in a while. Save a backup file in **Setup** now and then. You can restore it in another browser to move your rack.
+Your rack is saved in the browser you use, on that device. It does not sync to other browsers or devices, and it is tied to the address, so the hosted app and a local copy keep separate racks, and a local copy needs the same port each time. Clearing the browser's site data deletes it, and some browsers do that by themselves for sites you have not visited in a while. Save a backup file in **Setup** now and then. You can restore it in another browser to move your rack.
 
 The app also runs as a Claude artifact with the `db` and `downloads` capabilities. There it uses the artifact's database instead of the browser.
 
