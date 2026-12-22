@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Filament rack</title>
+<meta name="claude:search" content="A 3D printing filament library and inventory manager shown as a real 3D rack. Pick a spool or refill off the shelf and its colour floods the screen; pull the filament to log grams used, or set it on a scale to weigh it. Search by material, colour or grams needed, read a sliced file to find the best spool, drag spools between shelves, track drying, reusable spools and shopping. Also: spool tracker, filament stock app.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Instrument+Sans:wght@400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="gl" aria-hidden="true"><canvas id="c"></canvas></div>
+<div id="note" role="status" hidden></div>
+<div id="page">
+<claude-header>
+<h1>Filament rack</h1>
+<nav aria-label="Views"><a href="#rack">Rack</a><a href="#library">Swatches</a><a href="#restock">Shopping</a></nav>
+<button class="quiet" data-a="setup">Setup</button>
+</claude-header>
+<div id="top" hidden>
+<label class="sr" for="s-q">Find a spool. Try a colour, a material, a number or an amount such as 200g</label>
+<input id="s-q" type="search" placeholder="Find a spool" autocomplete="off" spellcheck="false" enterkeyhint="search">
+<div id="line"><p id="sum" aria-live="polite"></p><div id="arr" class="chips" role="group" aria-label="Arrange shelves by"></div></div>
+<div id="band"></div>
+<div id="tok" class="chips" role="group" aria-label="Filters"></div>
+<div id="job"></div>
+</div>
+<main id="view"><p class="say">Opening your rack</p></main>
+</div>
+<button id="add" data-a="add" hidden>Add spools</button>
+<div id="bulk" role="region" aria-label="Selected spools" hidden></div>
+<dialog id="stage" aria-label="Spool in hand"></dialog>
+<div id="toast" popover="manual" role="status"></div>
+<div id="drop" class="drop" hidden>Drop the sliced file to find a spool for it</div>
+<input id="slice" type="file" accept=".gcode,.gco,.g,.3mf,.bgcode" hidden>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script src="room.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+<script src="actions.js"></script>
+</body>
+</html>

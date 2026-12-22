@@ -1,0 +1,56 @@
+# Filament rack
+
+A 3D printing filament library and inventory manager that looks and works like a real rack of spools.
+
+![Spools on shelves, with search and colour filters above them](docs/rack.jpg)
+
+Pick a spool up and its colour fills the screen. Pull the end of the filament to log what a print used, or put the spool on the scale and type the reading.
+
+![An orange spool picked up, with 910 g left and a handle to pull the filament](docs/spool.jpg)
+
+## What it does
+
+- Tracks spools and refills by brand, material, colour, finish, shelf and grams left. Each one gets a number to write on the real spool.
+- Finds a spool from plain words, such as `petg blue 200g`, `nearly empty` or `to dry`.
+- Reads the grams needed from a sliced `.gcode` or `.3mf` file and suggests a spool that has enough.
+- Arranges the rack by shelf, colour, material or amount. Drag spools to move them between shelves.
+- Keeps track of drying, sealed stock, empty reusable spools, and what to buy or what is on the way.
+- Has undo, and backup and restore as JSON.
+
+Print temperatures and drying times are typical values for each material. Check them against the label on your spool.
+
+## Run it
+
+There is nothing to install or build. Serve the folder and open it:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then go to <http://localhost:8000> and press **Try a full sample rack**.
+
+**Changes are not saved when you run it this way.** The app was made as a Claude artifact and stores its data in the artifact's database, which only exists on claude.ai. Anywhere else, everything is gone when you reload. You can copy a backup in **Setup** and paste it back later.
+
+To keep your data, publish the files as a Claude artifact that has the `db` capability. Add `downloads` as well if you want to save backup files and spreadsheets.
+
+The page loads three.js from cdnjs and two fonts from Google Fonts, so it needs an internet connection. Without WebGL it shows flat drawings instead of 3D.
+
+## Files
+
+| File | Contents |
+| --- | --- |
+| `index.html` | Page shell |
+| `room.js` | The 3D scene: spools, shelves, scale, movement |
+| `store.js` | Data, materials, saving and undo |
+| `app.js` | Search, views and the spool, add and setup screens |
+| `actions.js` | Buttons, forms, dragging, keyboard, sliced files, sample rack |
+| `style.css` | Styling, light and dark |
+
+## Keyboard
+
+| Key | Action |
+| --- | --- |
+| `/` | Search |
+| `n` | Add spools |
+| `←` `→` | Previous or next spool while one is picked up |
+| `Ctrl`+`Z` or `Cmd`+`Z` | Undo |
